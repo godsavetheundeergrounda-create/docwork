@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+backend/.venv/
+backend/dist/
+backend/build/
+
+# Node
+frontend/node_modules/
+# frontend/dist is committed so the API can serve the UI without a local npm build
+*.log
+npm-debug.log*
+
+# Data & local state (keep data/samples/)
+data/uploads/
+data/versions/
+data/qdrant_local/
+data/*.db
+data/*.db-*
+!data/samples/
+!data/samples/**
+!data/.gitkeep
+# Env
+.env
+.env.local
+*.pem
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Test artifacts
+/tmp/
+*.content.txt

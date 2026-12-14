@@ -1,0 +1,4 @@
+# Default Qdrant image config. Local DocWork also runs embedded Qdrant under data/qdrant_local
+# when QDRANT_URL is unset.
+storage:
+  storage_path: /qdrant/storage

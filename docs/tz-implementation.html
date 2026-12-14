@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DocWork — реализация ТЗ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700&family=Sora:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #132019;
+        --ink-soft: #3a4f44;
+        --paper: #f2f6f3;
+        --panel: #ffffff;
+        --line: rgba(19, 32, 25, 0.12);
+        --accent: #1f6f5b;
+        --accent-soft: rgba(31, 111, 91, 0.1);
+        --warn: #8a5a10;
+        --muted: #6b7c72;
+        --font-display: "Literata", Georgia, serif;
+        --font-body: "Sora", system-ui, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: auto;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font-body);
+        color: var(--ink);
+        background:
+          radial-gradient(900px 420px at 0% 0%, rgba(31, 111, 91, 0.1), transparent 55%),
+          linear-gradient(180deg, #e8efea 0%, var(--paper) 35%, #eef3f0 100%);
+        line-height: 1.55;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      .wrap {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 48px 24px 80px;
+      }
+
+      .brand {
+        font-family: var(--font-display);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      header.hero {
+        padding-bottom: 28px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 36px;
+      }
+
+      header.hero .brand {
+        font-size: clamp(2.4rem, 5vw, 3.4rem);
+        margin: 0 0 10px;
+        color: var(--ink);
+      }
+
+      header.hero h1 {
+        font-family: var(--font-display);
+        font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+        font-weight: 500;
+        margin: 0 0 12px;
+        color: var(--ink-soft);
+      }
+
+      header.hero p {
+        margin: 0;
+        max-width: 58ch;
+        color: var(--muted);
+        font-size: 0.98rem;
+      }
+
+      nav.toc {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 40px;
+        padding: 18px 20px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+      }
+
+      nav.toc strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 0.8rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      nav.toc a {
+        color: var(--ink);
+        font-size: 0.95rem;
+      }
+
+      section {
+        margin-bottom: 42px;
+      }
+
+      section > h2 {
+        font-family: var(--font-display);
+        font-size: 1.55rem;
+        margin: 0 0 8px;
+      }
+
+      section > .lead {
+        margin: 0 0 20px;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .item {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--accent);
+        padding: 18px 20px 20px;
+        margin-bottom: 14px;
+      }
+
+      .item h3 {
+        margin: 0 0 10px;
+        font-size: 1.05rem;
+        font-weight: 600;
+      }
+
+      .item .num {
+        display: inline-block;
+        margin-right: 8px;
+        color: var(--accent);
+        font-weight: 700;
+      }
+
+      .item ul {
+        margin: 0;
+        padding-left: 1.15rem;
+      }
+
+      .item li {
+        margin: 0.35rem 0;
+        color: var(--ink-soft);
+        font-size: 0.95rem;
+      }
+
+      .item li strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        font-size: 0.92rem;
+      }
+
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      th {
+        background: var(--accent-soft);
+        color: var(--ink);
+        font-weight: 600;
+        width: 34%;
+      }
+
+      tr:last-child th,
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      .note {
+        margin-top: 16px;
+        padding: 14px 16px;
+        background: rgba(138, 90, 16, 0.08);
+        border: 1px solid rgba(138, 90, 16, 0.22);
+        color: var(--warn);
+        font-size: 0.9rem;
+      }
+
+      .note strong {
+        color: var(--ink);
+      }
+
+      footer {
+        margin-top: 48px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.86em;
+        background: rgba(19, 32, 25, 0.06);
+        padding: 0.1em 0.35em;
+        border-radius: 4px;
+      }
+
+      @media (max-width: 640px) {
+        .wrap {
+          padding: 28px 16px 56px;
+        }
+
+        table,
+        thead,
+        tbody,
+        th,
+        td,
+        tr {
+          display: block;
+        }
+
+        th {
+          width: auto;
+          border-bottom: none;
+          padding-bottom: 4px;
+        }
+
+        td {
+          padding-top: 0;
+          margin-bottom: 12px;
+        }
+
+        tr {
+          border-bottom: 1px solid var(--line);
+          padding: 10px 12px;
+        }
+
+        tr:last-child {
+          border-bottom: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <p class="brand">DocWork</p>
+        <h1>Реализация технического задания</h1>
+        <p>
+          Сервис работы с документами: загрузка PDF/DOCX, вопросы с цитатами, правки по
+          запросу, атрибуты и сравнение версий. Ниже — соответствие каждому пункту ТЗ.
+        </p>
+      </header>
+
+      <nav class="toc" aria-label="Содержание">
+        <strong>Содержание</strong>
+        <a href="#func">01. Функциональные требования</a>
+        <a href="#arch">02. Архитектура и стек</a>
+        <a href="#extra">Дополнительно для компании</a>
+      </nav>
+
+      <section id="func">
+        <h2>01. Функциональные требования</h2>
+        <p class="lead">Пять блоков MVP из задания и то, как они закрыты в коде.</p>
+
+        <article class="item">
+          <h3><span class="num">1.</span> Загрузка и обработка</h3>
+          <ul>
+            <li>
+              <strong>Форматы:</strong> только PDF (с текстовым слоем) и DOCX. Сканы и OCR в
+              первой версии не поддерживаются.
+            </li>
+            <li>
+              <strong>Парсинг:</strong> субагент <code>ParserAgent</code> — Docling при наличии,
+              иначе pypdf / python-docx. Извлекаются текст и структура (страницы / разделы).
+            </li>
+            <li>
+              <strong>Статусы:</strong> версия проходит
+              <code>pending → processing → ready</code> (или <code>failed</code>), статус виден в
+              интерфейсе.
+            </li>
+            <li>
+              <strong>Версии:</strong> загруженный файл становится первой версией документа
+              (v1).
+            </li>
+            <li>
+              <strong>Асинхронность:</strong> индексация и извлечение атрибутов идут в фоне после
+              загрузки.
+            </li>
+          </ul>
+        </article>
+
+        <article class="item">
+          <h3><span class="num">2.</span> Вопросы по документу (Q&amp;A)</h3>
+          <ul>
+            <li>
+              <strong>Интерфейс:</strong> вкладка «Вопросы» у документа; вопрос задаётся к
+              выбранной версии.
+            </li>
+            <li>
+              <strong>Логика:</strong> субагент <code>QAAgent</code> ищет фрагменты только внутри
+              конкретной пары <code>document_id + version_id</code> (RAG через Qdrant).
+            </li>
+            <li>
+              <strong>Цитаты:</strong> ответ сопровождается ссылками на фрагменты —
+              <code>locator</code> (стр. PDF / раздел DOCX) и текстовый snippet.
+            </li>
+            <li>
+              <strong>Нехватка данных:</strong> если уверенного ответа нет, сервис явно сообщает
+              об этом (<code>insufficient</code>).
+            </li>
+          </ul>
+        </article>
+
+        <article class="item">
+          <h3><span class="num">3.</span> Редактирование по запросу</h3>
+          <ul>
+            <li>
+              <strong>Запрос:</strong> пользователь описывает правку обычным текстом (вкладка
+              «Правка»).
+            </li>
+            <li>
+              <strong>Предпросмотр:</strong> <code>EditorAgent</code> готовит новый текст и
+              показывает git-like <strong>diff</strong> до сохранения.
+            </li>
+            <li>
+              <strong>Подтверждение:</strong> только после согласия создаётся новая версия;
+              исходная не затирается.
+            </li>
+            <li>
+              <strong>Скачивание:</strong> каждую версию можно скачать в исходном формате
+              (DOCX/PDF).
+            </li>
+            <li>
+              <strong>PDF:</strong> допускается упрощённая пересборка макета с сохранением
+              порядка разделов и содержимого (не пиксельная копия вёрстки).
+            </li>
+          </ul>
+        </article>
+
+        <article class="item">
+          <h3><span class="num">4.</span> Извлечение атрибутов</h3>
+          <ul>
+            <li>
+              <strong>Набор:</strong> для каждой версии определяются процесс, назначение
+              документа, ответственные, даты.
+            </li>
+            <li>
+              <strong>Источник:</strong> у каждого значения хранится исходный фрагмент и
+              locator.
+            </li>
+            <li>
+              <strong>Статусы:</strong> <code>found</code> / <code>missing</code> /
+              <code>ambiguous</code> — отображаются в интерфейсе.
+            </li>
+            <li>
+              <strong>Даты:</strong> при возможности нормализуются в ISO
+              (<code>YYYY-MM-DD</code>).
+            </li>
+            <li>
+              <strong>Субагент:</strong> <code>AttributesAgent</code> работает по узкой выборке
+              фрагментов, без полной прокачки всего файла в контекст LLM.
+            </li>
+          </ul>
+        </article>
+
+        <article class="item">
+          <h3><span class="num">5.</span> Сравнение версий</h3>
+          <ul>
+            <li>
+              <strong>Выбор:</strong> пользователь указывает две версии одного документа.
+            </li>
+            <li>
+              <strong>Текст:</strong> <code>DiffAgent</code> показывает добавления и удаления в
+              стиле git.
+            </li>
+            <li>
+              <strong>Атрибуты:</strong> отдельно — старые и новые значения со ссылками на
+              источники.
+            </li>
+            <li>
+              <strong>Даты:</strong> сравнение с учётом нормализованного формата.
+            </li>
+          </ul>
+        </article>
+      </section>
+
+      <section id="arch">
+        <h2>02. Архитектура и стек</h2>
+        <p class="lead">Соответствие компонентам из архитектурной схемы ТЗ.</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Компонент ТЗ</th>
+              <th>Реализация в DocWork</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Frontend</th>
+              <td>
+                React + Vite + Tailwind: загрузка, просмотр текста, скачивание, чат, подтверждение
+                правок, история версий, сравнение, вход по логину/паролю.
+              </td>
+            </tr>
+            <tr>
+              <th>Backend — FastAPI, Pydantic</th>
+              <td>
+                REST API, валидация схем, управление документами и версиями, хранение файлов и
+                статусов обработки.
+              </td>
+            </tr>
+            <tr>
+              <th>LLM / LangGraph</th>
+              <td>
+                Оркестратор и субагенты: Parser, Indexer, QA, Editor, Attributes, Diff. В промпт
+                уходит только нужный срез (top-k фрагменты / одна версия), чтобы не раздувать
+                контекст.
+              </td>
+            </tr>
+            <tr>
+              <th>Docling</th>
+              <td>
+                Опциональная зависимость; если недоступна — fallback на pypdf и python-docx.
+              </td>
+            </tr>
+            <tr>
+              <th>Qdrant</th>
+              <td>
+                Векторный индекс фрагментов. По умолчанию локальное хранилище; можно указать
+                <code>QDRANT_URL</code>. Поиск ограничен документом и версией.
+              </td>
+            </tr>
+            <tr>
+              <th>MCP</th>
+              <td>
+                Эндпоинты <code>/api/mcp/tools</code>: поиск фрагментов, чтение версии (усечённый
+                текст), подготовка правки через backend API.
+              </td>
+            </tr>
+            <tr>
+              <th>PostgreSQL</th>
+              <td>
+                Метаданные, история версий, запросы на правки, атрибуты. Подключается через
+                <code>DATABASE_URL</code>; для простого старта по умолчанию используется SQLite.
+              </td>
+            </tr>
+            <tr>
+              <th>Асинхронная индексация</th>
+              <td>
+                После загрузки и после подтверждённой правки обработка версии запускается в фоне;
+                UI опрашивает статус.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="extra">
+        <h2>Дополнительно для компании</h2>
+        <p class="lead">Не было в исходном ТЗ, добавлено для рабочего корпоративного сценария.</p>
+
+        <article class="item">
+          <h3>Вход сотрудников</h3>
+          <ul>
+            <li>Логин и пароль (JWT), без привязки к Cursor.</li>
+            <li>Стартовый админ: <code>admin</code> / <code>admin123</code> (пароль задаётся через env).</li>
+            <li>Опциональная самостоятельная регистрация сотрудников.</li>
+            <li>Документы изолированы по владельцу аккаунта.</li>
+            <li>Ограничение частоты запросов на загрузку, чат и правки.</li>
+          </ul>
+        </article>
+
+        <div class="note">
+          <strong>LLM:</strong> по умолчанию mock-режим (без оплаты API). Живая модель
+          включается через <code>LLM_API_KEY</code> и <code>USE_MOCK_LLM=false</code>.
+        </div>
+      </section>
+
+      <footer>
+        DocWork · карта реализации ТЗ · файл
+        <code>docs/tz-implementation.html</code>
+      </footer>
+    </div>
+  </body>
+</html>

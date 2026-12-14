@@ -1,0 +1,38 @@
+# Explicit project name — Cyrillic folder names otherwise yield
+# "project name must not be empty" on Windows Docker Compose.
+name: docwork
+
+services:
+  postgres:
+    build:
+      context: ./postgres
+      dockerfile: docker/Dockerfile
+    image: docwork-postgres:16
+    environment:
+      POSTGRES_USER: docwork
+      POSTGRES_PASSWORD: docwork
+      POSTGRES_DB: docwork
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docwork -d docwork"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  qdrant:
+    build:
+      context: ./qdrant
+      dockerfile: docker/Dockerfile
+    image: docwork-qdrant:v1.12.5
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant:/qdrant/storage
+
+volumes:
+  pgdata:
+  qdrant:
